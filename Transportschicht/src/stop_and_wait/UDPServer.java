@@ -1,6 +1,7 @@
-package udp_connection;
+package stop_and_wait;
 
 import java.net.*;
+import java.util.Random;
 
 class UDPServer {
 	public static void main(String args[]) throws Exception {
@@ -31,9 +32,13 @@ class UDPServer {
 			else{
 				sendData = ("failed").getBytes();
 			}
+			Random rand = new Random();
+			double perc = rand.nextDouble();
+			if(perc > 0.2){
 				DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length, IPAddress, port);
+			    serverSocket.send(sendPacket);
+			}
 
-			serverSocket.send(sendPacket);
 		}
 	}
 }

@@ -1,4 +1,4 @@
-package udp_connection;
+package stop_and_wait;
 
 import java.io.*;
 import java.net.*;
@@ -10,6 +10,7 @@ class UDPClient {
 				System.in));
 
 		DatagramSocket clientSocket = new DatagramSocket();
+		clientSocket.setSoTimeout(1000);
 
 		InetAddress IPAddress = InetAddress.getByName("localhost");
 
@@ -18,21 +19,31 @@ class UDPClient {
 
 		while(true){
 
-			String sentence = inFromUser.readLine() + "\n";
+			String sentence = "ping" + "\n";
 			sendData = sentence.getBytes();
 
 			DatagramPacket sendPacket = new DatagramPacket(sendData,
 					sendData.length, IPAddress, 9876);
-
-			clientSocket.send(sendPacket);
-			long sendTime = System.currentTimeMillis();
-
 			DatagramPacket receivePacket = new DatagramPacket(receiveData,
 					receiveData.length);
 
-			clientSocket.receive(receivePacket);
-			long receiveTime = System.currentTimeMillis();
-			long rtt = receiveTime -sendTime;
+			boolean timeouted = false;
+			long rtt = -1;
+			do{
+				try{
+					System.out.println(sentence);
+					clientSocket.send(sendPacket);
+					long sendTime = System.nanoTime();
+
+					clientSocket.receive(receivePacket);
+					long receiveTime = System.nanoTime();
+					rtt = (receiveTime -sendTime) / 1000;
+
+					timeouted = false;
+				}catch (SocketTimeoutException e){
+					timeouted = true;
+				}
+			} while(timeouted);
 
 
 			String modifiedSentence = new String(receivePacket.getData());
