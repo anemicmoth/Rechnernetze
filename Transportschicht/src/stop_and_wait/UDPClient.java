@@ -28,7 +28,7 @@ class UDPClient {
 					receiveData.length);
 
 			boolean timeouted = false;
-			long rtt = -1;
+			double rtt = -1;
 			do{
 				try{
 					System.out.println(sentence);
@@ -37,7 +37,7 @@ class UDPClient {
 
 					clientSocket.receive(receivePacket);
 					long receiveTime = System.nanoTime();
-					rtt = (receiveTime -sendTime) / 1000;
+					rtt = (double) (receiveTime - sendTime) / 1_000_000;
 
 					timeouted = false;
 				}catch (SocketTimeoutException e){
@@ -50,7 +50,7 @@ class UDPClient {
 			String printableSentence = modifiedSentence.trim();
 
 			System.out.println(printableSentence);
-			System.out.println("RTT: " + rtt + "ms");
+			System.out.printf("RTT: %.2f ms\n", rtt);
 			if(!printableSentence.equals("pong"))
 				break;
 		}
