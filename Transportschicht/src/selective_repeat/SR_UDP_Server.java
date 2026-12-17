@@ -6,7 +6,7 @@ import java.util.Random;
 public class SR_UDP_Server {
 
     static final int PORT = 5000;
-    static final double LOSS_RATE = 0.1; // simulierter Paketverlust (0 = aus)
+    static final double LOSS_RATE = 0.4;
 
     public static void main(String[] args) throws Exception {
         DatagramSocket socket = new DatagramSocket(PORT);
@@ -21,7 +21,7 @@ public class SR_UDP_Server {
 
             if (!msg.startsWith("PING;")) continue;
 
-            // Verlust simulieren
+
             if (random.nextDouble() < LOSS_RATE) {
                 System.out.println("Verworfen: " + msg);
                 continue;

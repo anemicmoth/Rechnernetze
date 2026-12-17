@@ -4,9 +4,9 @@ import java.net.*;
 
 public class SR_UDP_Client {
 
-    static final int WINDOW = 8;        // Fenstergröße N
-    static final int TOTAL_PINGS = 30;        // Anzahl Pings
-    static final long TIMEOUT = 500;    // ms
+    static final int WINDOW = 8;
+    static final int TOTAL_PINGS = 30;
+    static final long TIMEOUT = 500;
     static final int MAX_RETRIES = 3;
 
     public static void main(String[] args) throws Exception {
@@ -14,11 +14,11 @@ public class SR_UDP_Client {
         int port = 5000;
 
         DatagramSocket socket = new DatagramSocket();
-        socket.setSoTimeout(50); // kurz warten, dann Timeouts prüfen
+        socket.setSoTimeout(50);
 
         long[] sendTime = new long[TOTAL_PINGS];
         int[] retries = new int[TOTAL_PINGS];
-        boolean[] done = new boolean[TOTAL_PINGS]; // bestätigt oder aufgegeben
+        boolean[] done = new boolean[TOTAL_PINGS];
 
         int base = 0;     // ältester unbestätigter Ping
         int nextSeq = 0;  // nächster neuer Ping
@@ -29,14 +29,14 @@ public class SR_UDP_Client {
 
         while (base < TOTAL_PINGS) {
 
-            // 1. Senden, solange das Fenster Platz hat
+            // Senden, solange Fenster Platz hat
             while (nextSeq < TOTAL_PINGS && nextSeq < base + WINDOW) {
                 send(socket, server, port, nextSeq);
                 sendTime[nextSeq] = System.currentTimeMillis();
                 nextSeq++;
             }
 
-            // 2. Auf einen Pong warten (max. 50 ms)
+            // Auf Pong warten
             try {
                 DatagramPacket in = new DatagramPacket(buf, buf.length);
                 socket.receive(in);
@@ -47,7 +47,7 @@ public class SR_UDP_Client {
                     if (seq >= base && seq < nextSeq && !done[seq]) {
                         done[seq] = true;
                         received++;
-                        if (retries[seq] == 0) { // RTT nur ohne Wiederholung messen
+                        if (retries[seq] == 0) {
                             long rtt = System.currentTimeMillis() - sendTime[seq];
                             rttSum += rtt;
                             rttCount++;
@@ -57,11 +57,11 @@ public class SR_UDP_Client {
                         }
                     }
                 }
-            } catch (SocketTimeoutException e) {
-                // nichts empfangen, weiter zur Timeout-Prüfung
+            } catch (SocketTimeoutException ignored) {
+
             }
 
-            // 3. Timeouts prüfen: nur betroffene Pings neu senden
+            // Timeouts prüfen: nur betroffene Pings neu senden
             long now = System.currentTimeMillis();
             for (int i = base; i < nextSeq; i++) {
                 if (!done[i] && now - sendTime[i] > TIMEOUT) {
@@ -78,7 +78,7 @@ public class SR_UDP_Client {
                 }
             }
 
-            // 4. Fenster verschieben
+
             while (base < TOTAL_PINGS && done[base]) {
                 base++;
             }
