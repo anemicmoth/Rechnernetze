@@ -1,0 +1,19 @@
+package codec;
+
+import codec.message.Message;
+
+import java.nio.charset.StandardCharsets;
+
+public final class Codec {
+
+    public static byte[] encode(Message msg){
+        String s = msg.type().getMessage() + " " + msg.paramsAsString();
+
+        return s.getBytes(StandardCharsets.UTF_8);
+    }
+
+    public static Message decode(byte[] data){
+        String s = new String(data, StandardCharsets.UTF_8);
+        return new Message(s);
+    }
+}
